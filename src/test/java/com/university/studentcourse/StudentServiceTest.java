@@ -18,30 +18,44 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class StudentServiceTest {
 
-    // 1. Create a "fake" database just for testing
     @Mock
     private StudentRepository studentRepository;
 
-    // 2. Inject that fake database into real Service
     @InjectMocks
     private StudentService studentService;
 
     @Test
     public void testGetAllStudents() {
-        // Arrange: Create some fake test students
-        Student s1 = new Student();
-        s1.setFullName("Test Student 1");
-        Student s2 = new Student();
-        s2.setFullName("Test Student 2");
+        // Arrange test data
+        Student student1 = new Student();
+        student1.setFullName("Test Student 1");
+        Student student2 = new Student();
+        student2.setFullName("Test Student 2");
 
-        // Tell the fake database to return these students when asked
-        when(studentRepository.findAll()).thenReturn(Arrays.asList(s1, s2));
+        // Mock the repository behavior
+        when(studentRepository.findAll()).thenReturn(Arrays.asList(student1, student2));
 
-        // Act: Call your actual service method
+        // Execute the service method
         List<Student> result = studentService.getAllStudents();
 
-        // Assert: Prove that the service successfully retrieved both fake students
+        // Verify the results and interactions
         assertEquals(2, result.size());
         verify(studentRepository, times(1)).findAll();
+    }
+
+    @Test
+    public void testSaveStudent() {
+        // Arrange test data
+        Student newStudent = new Student();
+        newStudent.setFullName("New Test Student");
+
+        // Mock the repository behavior
+        when(studentRepository.save(newStudent)).thenReturn(newStudent);
+
+        // Execute the service method
+        studentService.saveStudent(newStudent);
+
+        // Verify the repository save method was called
+        verify(studentRepository, times(1)).save(newStudent);
     }
 }
